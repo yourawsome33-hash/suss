@@ -44,10 +44,26 @@ Check the log for both lines:
 
 `./gradlew runServer` should show only the first line. It never loads client code.
 
+## Combat events (step 2)
+
+Server code in `common/combat` watches vanilla combat and posts these on
+`MinecraftForge.EVENT_BUS`. Other code listens; it never detects combat itself.
+
+| Event | When |
+|---|---|
+| `HitLanded` | a melee hit goes through. `heavy` = charged and (crit or 8+ damage) |
+| `ParryLanded` | a shield block in the first few ticks of raising it |
+| `Clash` | two fighters hit each other within 6 ticks |
+| `Launch` | strong knockback right after a hit (sprint + Knockback I, or Knockback II) |
+
+Tuning numbers live in `CombatTuning`. Per-player swing data is a Forge capability (`CombatData`).
+
+Test in game: type `/animefight debug`, then fight. Events show in chat.
+
 ## Roadmap (one step at a time)
 
-1. Project skeleton, client/common split. **(this step)**
-2. Combat event bus: `HitLanded`, `ParryLanded`, `Clash`, `Launch`, fired server-side.
+1. Project skeleton, client/common split. **(done)**
+2. Combat events: `HitLanded`, `ParryLanded`, `Clash`, `Launch`, fired server-side. **(done)**
 3. SimpleChannel packets that carry those events to clients.
 4. Client hit stop (2-4 ticks on heavy hit).
 5. Client screen shake + small FOV punch.
